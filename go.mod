@@ -27,7 +27,7 @@ require (
 	github.com/go-openapi/swag/fileutils v0.30.0 // indirect
 	github.com/go-openapi/swag/jsonutils v0.30.0 // indirect
 	github.com/go-openapi/swag/loading v0.30.0 // indirect
-	github.com/go-openapi/swag/mangling v0.30.0 // indirect
+	github.com/go-openapi/swag/mangling v0.30.1 // indirect
 	github.com/go-openapi/swag/netutils v0.30.0 // indirect
 	github.com/go-openapi/swag/pools v0.30.0 // indirect
 	github.com/go-openapi/swag/stringutils v0.30.1 // indirect
