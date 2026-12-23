@@ -1,0 +1,15 @@
+{
+  "apiVersion": "striatum.dev/v1alpha2",
+  "kind": "Skill",
+  "metadata": {
+    "name": "kgrep",
+    "version": "0.5.2",
+    "description": "Search Kubernetes pod logs and resource contents for a pattern without dumping full output into context.",
+    "license": "Apache-2.0",
+    "tags": ["kubernetes", "grep", "logs", "debugging"]
+  },
+  "spec": {
+    "entrypoint": "SKILL.md",
+    "files": ["SKILL.md"]
+  }
+}

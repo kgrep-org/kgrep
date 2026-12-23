@@ -9,11 +9,31 @@ permissions:
   contents: read
 
 jobs:
-  build-linux-amd64:
+  check-manifest-versions:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
+      - name: Verify plugin manifest versions match the tag
+        run: |
+          version="${GITHUB_REF#refs/tags/v}"
+          plugin_version=$(grep -oE '"version": "[^"]*"' .claude-plugin/plugin.json | head -1 | cut -d'"' -f4)
+          marketplace_version=$(grep -oE '"version": "[^"]*"' .claude-plugin/marketplace.json | head -1 | cut -d'"' -f4)
+          artifact_version=$(grep -oE '"version": "[^"]*"' skills/kgrep/artifact.json | head -1 | cut -d'"' -f4)
+          if [ "$plugin_version" != "$version" ] || [ "$marketplace_version" != "$version" ] || [ "$artifact_version" != "$version" ]; then
+            echo "Manifest versions (plugin: $plugin_version, marketplace: $marketplace_version, artifact: $artifact_version) do not match tag $version" >&2
+            echo "Run scripts/release.sh create <version> so manifests are bumped with the tag." >&2
+            exit 1
+          fi
+
+  build-linux-amd64:
+    needs: check-manifest-versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -35,10 +55,12 @@ jobs:
           path: kgrep-linux-amd64.tar.gz
 
   build-linux-arm64:
+    needs: check-manifest-versions
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -60,10 +82,12 @@ jobs:
           path: kgrep-linux-arm64.tar.gz
 
   build-windows-amd64:
+    needs: check-manifest-versions
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -85,10 +109,12 @@ jobs:
           path: kgrep-windows-amd64.zip
 
   build-windows-arm64:
+    needs: check-manifest-versions
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -110,10 +136,12 @@ jobs:
           path: kgrep-windows-arm64.zip
 
   build-macos-amd64:
+    needs: check-manifest-versions
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -135,10 +163,12 @@ jobs:
           path: kgrep-macos-amd64.tar.gz
 
   build-macos-arm64:
+    needs: check-manifest-versions
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0

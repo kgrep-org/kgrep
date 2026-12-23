@@ -19,6 +19,7 @@
 - [Running the Application in Dev Mode](#running-the-application-in-dev-mode)
 - [Building the Application](#building-the-application)
 - [Installing the Application](#installing-the-application)
+- [Claude Code Plugin](#claude-code-plugin)
 - [Cross-compiling for Different Platforms](#cross-compiling-for-different-platforms)
 - [Creating Releases](#creating-releases)
 - [Version Information](#version-information)
@@ -89,6 +90,20 @@ When you try to run it again, you'll see a final warning. Just click "Open Anywa
 ![open-anyway.png](resources/open-anyway.png)
 
 </details>
+
+## Claude Code Plugin
+
+kgrep ships as a [Claude Code](https://claude.com/claude-code) plugin so AI coding agents reach for `kgrep` automatically when debugging Kubernetes, instead of dumping `kubectl`/`oc` output into their context.
+
+Install it with:
+
+```sh
+/plugin install kgrep --marketplace kgrep-org/kgrep
+```
+
+The plugin carries the `kgrep` skill, whose description is loaded into every Claude Code session, so the agent uses `kgrep` whenever it needs to grep pod logs or resource contents. kgrep is read-only; if you want it to run without permission prompts, add `Bash(kgrep *)` to your allowlist via `/permissions`.
+
+The skill source lives in [`skills/kgrep/SKILL.md`](skills/kgrep/SKILL.md), agent-agnostic, and is auto-discovered by the plugin at the repository root. [`.claude-plugin/`](.claude-plugin/plugin.json) holds the plugin and marketplace manifests. The skill is also distributable with [striatum](https://github.com/hbelmiro/striatum) via [`skills/kgrep/artifact.json`](skills/kgrep/artifact.json).
 
 ## Usage
 
@@ -195,12 +210,14 @@ This project uses a tag-based release system that automatically builds and publi
    ```
    This will:
    - Run all tests
+   - Bump the plugin manifest versions ([`.claude-plugin/plugin.json`](.claude-plugin/plugin.json), [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), and [`skills/kgrep/artifact.json`](skills/kgrep/artifact.json)) to the release version and commit the bump
    - Create a Git tag (e.g., `v1.0.0`)
    - Build the release binary with version information
    - Show you the next steps
 
-2. **Push the tag to trigger the GitHub Actions release:**
+2. **Push your current branch (so the version bump commit reaches the remote) and the tag to trigger the GitHub Actions release:**
    ```sh
+   git push origin <branch>
    git push origin v1.0.0
    ```
 
