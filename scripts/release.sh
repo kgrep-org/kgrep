@@ -86,6 +86,35 @@ run_tests() {
     print_success "All tests passed"
 }
 
+# Function to bump plugin manifest versions to the release version.
+# Both .claude-plugin/plugin.json and skills/kgrep/artifact.json must track
+# the kgrep release version; the release tag must point at the bump commit.
+bump_manifest_versions() {
+    local version=$1
+    local tag="v$version"
+
+    print_status "Bumping manifest versions to $version"
+
+    sed_args=(-E "s/(\"version\": \")[^\"]*(\")/\1$version\2/")
+    if [[ "$(uname)" == "Darwin" ]]; then
+        sed -i '' "${sed_args[@]}" .claude-plugin/plugin.json
+        sed -i '' "${sed_args[@]}" .claude-plugin/marketplace.json
+        sed -i '' "${sed_args[@]}" skills/kgrep/artifact.json
+    else
+        sed -i "${sed_args[@]}" .claude-plugin/plugin.json
+        sed -i "${sed_args[@]}" .claude-plugin/marketplace.json
+        sed -i "${sed_args[@]}" skills/kgrep/artifact.json
+    fi
+
+    if git diff-index --quiet HEAD -- .claude-plugin/plugin.json .claude-plugin/marketplace.json skills/kgrep/artifact.json; then
+        print_status "Manifest versions already at $version"
+    else
+        print_status "Committing manifest version bump"
+        git add .claude-plugin/plugin.json .claude-plugin/marketplace.json skills/kgrep/artifact.json
+        git commit -m "chore(release): bump plugin manifest versions to $tag"
+    fi
+}
+
 # Function to create release
 create_release() {
     local version=$1
@@ -102,12 +131,31 @@ create_release() {
         exit 1
     fi
     
+    # Refuse detached HEAD: the next steps push the current branch, and the
+    # version bump commit must land on a branch.
+    if [ "$(git rev-parse --abbrev-ref HEAD)" = "HEAD" ]; then
+        print_error "Cannot create a release from a detached HEAD"
+        print_error "Check out a branch first: git checkout <branch>"
+        exit 1
+    fi
+
+    # Refuse manifest dirtiness before the interactive clean-worktree prompt,
+    # so unrelated uncommitted manifest edits can never ride the bump commit.
+    if ! git diff-index --quiet HEAD -- .claude-plugin/plugin.json .claude-plugin/marketplace.json skills/kgrep/artifact.json; then
+        print_error "Uncommitted changes in .claude-plugin/plugin.json, .claude-plugin/marketplace.json or skills/kgrep/artifact.json"
+        print_error "Commit or stash them before creating a release"
+        exit 1
+    fi
+
     # Check clean worktree
     check_clean_worktree
     
     # Run tests
     run_tests
-    
+
+    # Bump plugin manifest versions to the release version
+    bump_manifest_versions "$version"
+
     # Create tag
     print_status "Creating Git tag: $tag"
     git tag "$tag"
@@ -122,9 +170,10 @@ create_release() {
     
     print_success "Release $tag created successfully!"
     print_status "Next steps:"
-    echo "  1. Push the tag: git push origin $tag"
-    echo "  2. Create a GitHub release for $tag"
-    echo "  3. Upload the kgrep binary to the release"
+    echo "  1. Push the branch so the version bump commit is on the remote: git push origin $(git rev-parse --abbrev-ref HEAD)"
+    echo "  2. Push the tag: git push origin $tag"
+    echo "  3. Create a GitHub release for $tag"
+    echo "  4. Upload the kgrep binary to the release"
 }
 
 # Function to build for existing tag

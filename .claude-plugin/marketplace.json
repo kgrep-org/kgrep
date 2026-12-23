@@ -1,0 +1,15 @@
+{
+  "name": "kgrep",
+  "description": "Marketplace for the kgrep plugin: search Kubernetes pod logs and resources without dumping full output into context.",
+  "owner": {
+    "name": "kgrep-org"
+  },
+  "plugins": [
+    {
+      "name": "kgrep",
+      "source": "./",
+      "description": "Search Kubernetes pod logs and resource contents with kgrep instead of dumping kubectl/oc output into context.",
+      "version": "0.5.2"
+    }
+  ]
+}

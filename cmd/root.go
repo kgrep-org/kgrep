@@ -24,6 +24,12 @@ func Execute() error {
 	return rootCmd.Execute()
 }
 
+// RootCmd returns the root command, exposing the full command tree for
+// introspection (e.g. validating documentation against the actual CLI).
+func RootCmd() *cobra.Command {
+	return rootCmd
+}
+
 func init() {
 	rootCmd.CompletionOptions.DisableDefaultCmd = true
 
