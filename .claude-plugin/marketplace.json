@@ -9,7 +9,7 @@
       "name": "kgrep",
       "source": "./",
       "description": "Search Kubernetes pod logs and resource contents with kgrep instead of dumping kubectl/oc output into context.",
-      "version": "0.5.2"
+      "version": "1.0.0"
     }
   ]
 }

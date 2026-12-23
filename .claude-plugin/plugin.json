@@ -2,7 +2,7 @@
   "name": "kgrep",
   "displayName": "kgrep",
   "description": "Search Kubernetes pod logs and resource contents (ConfigMaps, Secrets, ServiceAccounts, Pods, any kind) with kgrep instead of dumping kubectl/oc output into context.",
-  "version": "0.5.2",
+  "version": "1.0.0",
   "author": {
     "name": "kgrep-org",
     "url": "https://github.com/kgrep-org"
